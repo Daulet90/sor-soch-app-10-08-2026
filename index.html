@@ -1,0 +1,1920 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Worksheet Studio · Физика</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:wght@400;500;600;700&family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+/* ============================================================
+   CONFIG :: DESIGN TOKENS (APP UI)
+   ============================================================ */
+:root{
+  --app-bg:#F5F4F1;
+  --app-panel:#FFFFFF;
+  --app-ink:#221F1C;
+  --app-muted:#7A756C;
+  --app-line:#E4E1DA;
+  --app-accent:#8C6E4A;
+  --app-accent-ink:#FFFFFF;
+}
+html,body{background:var(--app-bg);color:var(--app-ink);font-family:'Inter',system-ui,sans-serif;}
+.font-serif-app{font-family:'Source Serif 4',Georgia,serif;}
+.font-mono-app{font-family:'JetBrains Mono',monospace;}
+::-webkit-scrollbar{width:10px;height:10px;}
+::-webkit-scrollbar-track{background:transparent;}
+::-webkit-scrollbar-thumb{background:#D6D2C8;border-radius:8px;}
+::-webkit-scrollbar-thumb:hover{background:#C2BCAE;}
+
+/* ============================================================
+   THEME ENGINE :: CSS VARIABLES PER THEME
+   Applied to [data-theme] on the worksheet root only.
+   ============================================================ */
+[data-theme]{
+  --ws-bg:#FFFFFF; --ws-surface:#FFFFFF; --ws-text:#1A1A1A; --ws-muted:#666666;
+  --ws-accent:#333333; --ws-border:#DADADA; --ws-heading-font:'Source Serif 4',Georgia,serif;
+  --ws-body-font:'Inter',Arial,sans-serif; --ws-answer:#333333; --ws-solution-bg:#F7F7F7;
+  --ws-solution-border:#D9D9D9; --ws-table-head:#F0F0F0; --ws-radius:8px;
+}
+[data-theme="elegant-pro"]{
+  --ws-bg:#FAF8F3; --ws-surface:#FFFFFF; --ws-text:#2B2620; --ws-muted:#7A7266;
+  --ws-accent:#8C6E4A; --ws-border:#E4DDCE; --ws-heading-font:'Source Serif 4',Georgia,serif;
+  --ws-body-font:'Inter',Arial,sans-serif; --ws-answer:#8C6E4A; --ws-solution-bg:#FBF7EE;
+  --ws-solution-border:#DCCFB0; --ws-table-head:#F1EAD9; --ws-radius:10px;
+}
+[data-theme="academic"]{
+  --ws-bg:#FFFFFF; --ws-surface:#FFFFFF; --ws-text:#23262B; --ws-muted:#5B6270;
+  --ws-accent:#1F3A5F; --ws-border:#DDE1E6; --ws-heading-font:'Source Serif 4',Georgia,serif;
+  --ws-body-font:'Inter',Arial,sans-serif; --ws-answer:#1F3A5F; --ws-solution-bg:#F5F7FA;
+  --ws-solution-border:#C7D0DC; --ws-table-head:#EDF1F5; --ws-radius:6px;
+}
+[data-theme="oxford"]{
+  --ws-bg:#FBF9F4; --ws-surface:#FFFFFF; --ws-text:#2A2622; --ws-muted:#5B5A63;
+  --ws-accent:#6E2A35; --ws-border:#E2DAC9; --ws-heading-font:'Source Serif 4',Georgia,serif;
+  --ws-body-font:'Inter',Arial,sans-serif; --ws-answer:#6E2A35; --ws-solution-bg:#F7F1E6;
+  --ws-solution-border:#D8C9A8; --ws-table-head:#EFE6D2; --ws-radius:4px;
+}
+[data-theme="editorial"]{
+  --ws-bg:#FFFFFF; --ws-surface:#FFFFFF; --ws-text:#111214; --ws-muted:#6B6E76;
+  --ws-accent:#A63B2B; --ws-border:#D9DADD; --ws-heading-font:'Inter',Arial,sans-serif;
+  --ws-body-font:'Inter',Arial,sans-serif; --ws-answer:#A63B2B; --ws-solution-bg:#F7F7F8;
+  --ws-solution-border:#D2D3D7; --ws-table-head:#EFEFF1; --ws-radius:0px;
+}
+[data-theme="swiss-academic"]{
+  --ws-bg:#FFFFFF; --ws-surface:#FFFFFF; --ws-text:#1A1A1A; --ws-muted:#6E6E6E;
+  --ws-accent:#C0392B; --ws-border:#E3E3E3; --ws-heading-font:'Inter',Arial,sans-serif;
+  --ws-body-font:'Inter',Arial,sans-serif; --ws-answer:#C0392B; --ws-solution-bg:#FAFAFA;
+  --ws-solution-border:#E3E3E3; --ws-table-head:#F2F2F2; --ws-radius:0px;
+}
+[data-theme="premium-paper"]{
+  --ws-bg:#F6F1E7; --ws-surface:#FDFBF6; --ws-text:#2E2A22; --ws-muted:#8A806E;
+  --ws-accent:#9C7A45; --ws-border:#E6DCC5; --ws-heading-font:'Source Serif 4',Georgia,serif;
+  --ws-body-font:'Inter',Arial,sans-serif; --ws-answer:#9C7A45; --ws-solution-bg:#F1E9D6;
+  --ws-solution-border:#DFCFA9; --ws-table-head:#ECE1C8; --ws-radius:8px;
+}
+[data-theme="classic-blue"]{
+  --ws-bg:#FFFFFF; --ws-surface:#FFFFFF; --ws-text:#1B2430; --ws-muted:#5A6472;
+  --ws-accent:#1D4ED8; --ws-border:#D6DEE8; --ws-heading-font:'Source Serif 4',Georgia,serif;
+  --ws-body-font:'Inter',Arial,sans-serif; --ws-answer:#1D4ED8; --ws-solution-bg:#EFF4FC;
+  --ws-solution-border:#C9D9EF; --ws-table-head:#E4ECF7; --ws-radius:6px;
+}
+
+/* ============================================================
+   WORKSHEET PRINT ENGINE :: A4 LAYOUT (independent of app UI)
+   ============================================================ */
+.ws-root{ background:var(--ws-bg); color:var(--ws-text); font-family:var(--ws-body-font); }
+.ws-page{
+  position:relative;
+  width:210mm;
+  min-height:297mm;
+  background:var(--ws-bg);
+  color:var(--ws-text);
+  margin:0 auto 18px auto;
+  box-shadow:0 1px 3px rgba(0,0,0,.08), 0 10px 30px rgba(0,0,0,.06);
+  padding:16mm 15mm 14mm 15mm;
+  box-sizing:border-box;
+  display:flex;
+  flex-direction:column;
+}
+.ws-page-body{ flex:1 1 auto; }
+.ws-heading-font{ font-family:var(--ws-heading-font); }
+.ws-body-font{ font-family:var(--ws-body-font); }
+
+.ws-header{ border-bottom:1.5px solid var(--ws-border); padding-bottom:10px; margin-bottom:12px; }
+.ws-header-top{ display:flex; justify-content:space-between; align-items:flex-start; gap:16px; }
+.ws-eyebrow{ font-size:9.5px; letter-spacing:.14em; text-transform:uppercase; color:var(--ws-muted); font-weight:600; }
+.ws-title{ font-family:var(--ws-heading-font); font-size:17px; font-weight:700; margin-top:2px; color:var(--ws-text); }
+.ws-subtitle{ font-size:11px; color:var(--ws-muted); margin-top:2px; }
+.ws-badge{ border:1px solid var(--ws-border); border-radius:var(--ws-radius); padding:5px 10px; font-size:10px; color:var(--ws-muted); text-align:right; white-space:nowrap; }
+.ws-badge b{ color:var(--ws-accent); }
+
+.ws-student-fields{ display:grid; grid-template-columns:1fr 1fr; gap:6px 22px; margin-top:10px; font-size:11px; }
+.ws-field-line{ display:flex; align-items:baseline; gap:6px; }
+.ws-field-label{ color:var(--ws-muted); white-space:nowrap; }
+.ws-field-fill{ flex:1; border-bottom:1px solid var(--ws-border); min-height:14px; }
+
+.ws-criteria{ background:var(--ws-surface); border:1px solid var(--ws-border); border-radius:var(--ws-radius); padding:8px 12px; margin:10px 0 14px 0; }
+.ws-criteria-title{ font-size:10.5px; font-weight:700; text-transform:uppercase; letter-spacing:.06em; color:var(--ws-accent); margin-bottom:4px; }
+.ws-criteria-item{ font-size:11px; display:flex; gap:6px; padding:1.5px 0; }
+.ws-criteria-check{ color:var(--ws-accent); flex:none; }
+
+.ws-task{ border-top:1px solid var(--ws-border); padding-top:10px; margin-top:10px; }
+.ws-task:first-child{ border-top:none; margin-top:0; }
+.ws-task-head{ display:flex; justify-content:space-between; align-items:baseline; margin-bottom:5px; }
+.ws-task-num{ font-family:var(--ws-heading-font); font-weight:700; font-size:12.5px; color:var(--ws-text); }
+.ws-task-points{ font-size:10.5px; color:var(--ws-muted); white-space:nowrap; }
+.ws-task-question{ font-size:12px; line-height:1.5; color:var(--ws-text); margin-bottom:7px; }
+
+.ws-options{ display:flex; flex-direction:column; gap:4px; margin-left:2px; }
+.ws-option{ display:flex; align-items:flex-start; gap:7px; font-size:11.5px; line-height:1.4; padding:1px 0; }
+.ws-option-mark{ flex:none; width:13px; height:13px; margin-top:1.5px; border:1.3px solid var(--ws-muted); display:inline-flex; align-items:center; justify-content:center; font-size:8px; color:var(--ws-answer); }
+.ws-option-mark.round{ border-radius:50%; }
+.ws-option-mark.square{ border-radius:2px; }
+.ws-option-mark.correct{ border-color:var(--ws-answer); background:var(--ws-solution-bg); font-weight:700; }
+.ws-option-label{ font-weight:600; margin-right:1px; }
+
+.ws-given-find{ display:grid; grid-template-columns:1.3fr 1fr; gap:10px; font-size:11.5px; margin:6px 0 8px 0; }
+.ws-given-title,.ws-find-title{ font-weight:700; color:var(--ws-muted); font-size:10px; text-transform:uppercase; letter-spacing:.05em; margin-bottom:2px; }
+.ws-given-body{ white-space:pre-line; line-height:1.55; }
+
+.ws-solution-area{ border:1.3px dashed var(--ws-border); border-radius:var(--ws-radius); min-height:26mm; margin:6px 0 8px 0; }
+.ws-solution{ background:var(--ws-solution-bg); border:1px solid var(--ws-solution-border); border-radius:var(--ws-radius); padding:9px 12px; margin:6px 0 8px 0; }
+.ws-solution-title{ font-size:10px; font-weight:700; text-transform:uppercase; letter-spacing:.07em; color:var(--ws-accent); margin-bottom:6px; }
+.ws-solution-step{ margin-bottom:6px; }
+.ws-solution-step:last-child{ margin-bottom:0; }
+.ws-solution-step-label{ font-size:9.5px; font-weight:700; color:var(--ws-muted); text-transform:uppercase; letter-spacing:.04em; }
+.ws-solution-step-text{ font-size:11.5px; line-height:1.5; margin-top:1px; }
+.ws-solution-warning{ font-size:11px; color:#9A5B22; background:#FBF1E3; border:1px solid #ECD8B4; border-radius:var(--ws-radius); padding:7px 10px; margin:6px 0 8px 0; }
+
+.ws-answer-line{ display:flex; align-items:baseline; gap:8px; font-size:11.5px; margin-top:4px; }
+.ws-answer-label{ font-weight:700; color:var(--ws-text); white-space:nowrap; }
+.ws-answer-fill{ flex:1; border-bottom:1px solid var(--ws-border); min-height:15px; }
+.ws-answer-value{ font-weight:700; color:var(--ws-answer); }
+
+.ws-descriptor{ font-size:10.5px; color:var(--ws-muted); font-style:italic; margin-top:5px; }
+
+/* True/False statement list (type: truefalse) */
+.ws-tf-item{ display:flex; justify-content:space-between; align-items:baseline; gap:12px; font-size:11.5px; line-height:1.4; padding:3px 0; border-top:1px dotted var(--ws-border); }
+.ws-tf-item:first-child{ border-top:none; }
+.ws-tf-text{ flex:1; }
+.ws-tf-choices{ display:flex; align-items:center; gap:6px; flex:none; white-space:nowrap; }
+.ws-tf-choice{ display:inline-flex; align-items:center; gap:3px; }
+.ws-tf-choice-label{ font-size:10px; color:var(--ws-muted); }
+
+/* Matching pairs (type: matching) */
+.ws-matching{ display:grid; grid-template-columns:1fr 1fr; gap:8px 16px; font-size:11.5px; margin:6px 0 8px 0; }
+.ws-matching-col-title{ font-weight:700; color:var(--ws-muted); font-size:10px; text-transform:uppercase; letter-spacing:.05em; margin-bottom:3px; }
+.ws-matching-item{ display:flex; align-items:baseline; gap:6px; padding:2px 0; line-height:1.4; }
+.ws-matching-mark{ flex:none; font-weight:600; color:var(--ws-muted); }
+.ws-matching-text{ flex:1; }
+.ws-matching-answer{ flex:none; min-width:22px; text-align:center; border-bottom:1px solid var(--ws-border); }
+.ws-matching-answer.correct{ border-bottom:none; color:var(--ws-answer); font-weight:700; }
+
+.ws-total{ margin-top:14px; padding-top:10px; border-top:1.5px solid var(--ws-border); display:flex; justify-content:flex-end; align-items:baseline; gap:8px; font-size:12.5px; font-weight:700; }
+.ws-total-value{ color:var(--ws-accent); }
+
+.ws-footer{ margin-top:auto; padding-top:8px; border-top:1px solid var(--ws-border); display:flex; justify-content:space-between; font-size:9px; color:var(--ws-muted); }
+
+[contenteditable="true"]{ outline:none; border-radius:3px; transition:background .12s; }
+[contenteditable="true"]:hover{ background:rgba(140,110,74,.08); }
+[contenteditable="true"]:focus{ background:rgba(140,110,74,.14); box-shadow:0 0 0 1.5px var(--ws-accent); }
+
+/* Density variants (applied on .ws-root as data-density) */
+.ws-root[data-density="compact"] .ws-page{ padding:13mm 13mm 11mm 13mm; }
+.ws-root[data-density="compact"] .ws-task{ padding-top:7px; margin-top:7px; }
+.ws-root[data-density="compact"] .ws-solution{ padding:7px 10px; margin:5px 0 6px 0; }
+.ws-root[data-density="compact"] .ws-solution-step{ margin-bottom:4px; }
+.ws-root[data-density="compact"] .ws-given-find{ margin:5px 0 6px 0; }
+.ws-root[data-density="compact"] .ws-options{ gap:3px; }
+.ws-root[data-density="compact"] .ws-solution-area{ min-height:20mm; }
+
+.ws-root[data-density="ultra"] .ws-page{ padding:11mm 11mm 9mm 11mm; }
+.ws-root[data-density="ultra"] .ws-task{ padding-top:5px; margin-top:5px; }
+.ws-root[data-density="ultra"] .ws-solution{ padding:6px 9px; margin:4px 0 5px 0; }
+.ws-root[data-density="ultra"] .ws-solution-step{ margin-bottom:3px; }
+.ws-root[data-density="ultra"] .ws-given-find{ margin:4px 0 5px 0; gap:8px;}
+.ws-root[data-density="ultra"] .ws-options{ gap:2px; }
+.ws-root[data-density="ultra"] .ws-task-question{ margin-bottom:5px; }
+.ws-root[data-density="ultra"] .ws-solution-area{ min-height:15mm; }
+.ws-root[data-density="ultra"] .ws-task-question,
+.ws-root[data-density="ultra"] .ws-option,
+.ws-root[data-density="ultra"] .ws-given-body,
+.ws-root[data-density="ultra"] .ws-solution-step-text,
+.ws-root[data-density="ultra"] .ws-answer-line{ font-size:10.8px; }
+
+/* Small, intact editorial units. Deliberately NOT applied to .ws-page or
+   .ws-page-body (can legitimately span/exceed a page) — see Paginator, which
+   already keeps each task together by measuring real heights; these rules
+   are only a CSS-level safety net for the rare sub-pixel/rounding case. */
+.ws-task, .ws-criteria, .ws-given-find, .ws-solution, .ws-option{
+  break-inside:avoid; page-break-inside:avoid;
+}
+
+@media print{
+  /* App chrome (nav, sidebar, toasts) is removed from the print flow entirely
+     rather than hidden-but-present, so it can never reserve layout space or
+     affect where the document starts on the printed page. */
+  .no-print{ display:none !important; }
+
+  /* The on-screen layout uses a CSS grid (sidebar + preview column) and a
+     max-width/centering wrapper. Both are meaningless for print and, left
+     in place, would confine the printed document to the grid's content
+     track instead of the full physical page. Collapse them to plain block
+     flow so .ws-print-area is the only thing that determines page content. */
+  .ws-app-shell{ display:block !important; max-width:none !important; width:auto !important; margin:0 !important; padding:0 !important; }
+  .ws-preview-scroll{ overflow:visible !important; height:auto !important; max-height:none !important; }
+
+  html, body{ margin:0; padding:0; background:#fff; }
+
+  .ws-page{
+    box-shadow:none;
+    border-radius:0;
+    margin:0 auto;
+    /* JS pagination (Paginator) already decides page contents from real
+       measured heights, so this is the sole source of page breaks — no
+       transform/scale/zoom is used anywhere in this pipeline. */
+    page-break-after:always; break-after:page;
+  }
+  .ws-page:last-child{ page-break-after:auto; break-after:auto; }
+
+  @page{ size:A4 portrait; margin:0; }
+
+  [contenteditable="true"]{ cursor:default; }
+  [contenteditable="true"]:hover, [contenteditable="true"]:focus{ background:transparent; box-shadow:none; }
+
+  /* Chrome/Firefox lighten backgrounds and thin out ink when the browser's
+     own "background graphics" heuristics kick in; this asks them not to. */
+  .ws-root, .ws-root *{
+    -webkit-print-color-adjust:exact; print-color-adjust:exact; color-adjust:exact;
+    text-rendering:optimizeLegibility; -webkit-font-smoothing:antialiased;
+  }
+
+  /* Fine borders/rules render lighter on most office laser/inkjet output
+     than the same width does on a backlit screen — reinforce just enough
+     to keep them visible without changing the on-screen design. */
+  .ws-header{ border-bottom-width:1.4pt; }
+  .ws-criteria, .ws-solution{ border-width:1.1pt; }
+  .ws-task{ border-top-width:1.1pt; }
+  .ws-option-mark{ border-width:1.4pt; }
+  .ws-field-fill, .ws-answer-fill{ border-bottom-width:1.1pt; }
+  .ws-total, .ws-footer{ border-top-width:1.4pt; }
+  .ws-solution-area{ border-width:1.4pt; }
+}
+
+/* App scrollbars / toast / misc */
+.toast{ animation:toastIn .18s ease-out; }
+@keyframes toastIn{ from{ opacity:0; transform:translateY(6px);} to{opacity:1; transform:translateY(0);} }
+.tab-btn[data-active="true"]{ background:var(--app-ink); color:#fff; }
+.lib-block:active{ cursor:grabbing; }
+</style>
+</head>
+<body class="min-h-screen">
+
+<div id="app" class="min-h-screen flex flex-col">
+  <!-- TOP NAVIGATION -->
+  <header class="no-print border-b border-[var(--app-line)] bg-white sticky top-0 z-40">
+    <div class="max-w-[1600px] mx-auto px-5 py-3 flex items-center justify-between gap-4">
+      <div class="flex items-center gap-3">
+        <div class="w-8 h-8 rounded-lg bg-[var(--app-ink)] text-white flex items-center justify-center font-serif-app text-sm font-bold">W</div>
+        <div>
+          <div class="font-serif-app font-bold text-[15px] leading-none">Worksheet Studio</div>
+          <div class="text-[10.5px] text-[var(--app-muted)] mt-0.5">Физика · 7–11 класс</div>
+        </div>
+      </div>
+      <nav class="flex items-center gap-1 bg-[var(--app-bg)] p-1 rounded-xl">
+        <button class="tab-btn px-4 py-1.5 rounded-lg text-[13px] font-medium transition" data-tab="prompt" onclick="Events.switchTab('prompt')">1 · Prompt Builder</button>
+        <button class="tab-btn px-4 py-1.5 rounded-lg text-[13px] font-medium transition" data-tab="document" onclick="Events.switchTab('document')">2 · Document Builder</button>
+      </nav>
+      <div id="toastHost" class="hidden md:flex items-center gap-2 text-[11px] text-[var(--app-muted)]"></div>
+    </div>
+  </header>
+
+  <!-- PROMPT BUILDER VIEW -->
+  <main id="view-prompt" class="flex-1"></main>
+
+  <!-- DOCUMENT BUILDER VIEW -->
+  <main id="view-document" class="flex-1 hidden"></main>
+</div>
+
+<div id="toastStack" class="no-print fixed bottom-5 right-5 z-50 flex flex-col gap-2 items-end"></div>
+
+<script>
+/* ============================================================
+   WORKSHEET STUDIO — APPLICATION SCRIPT
+   Sections: CONFIG · STATE · UTILITIES · ESCAPING · NORMALIZATION
+   VALIDATION · PROMPT BUILDER · EDIT SYSTEM · TASK RENDERERS
+   SOLUTION RENDERER · DOCUMENT RENDERER · THEMES · DENSITY
+   PAGINATION · PRINT · EVENTS · BOOT
+   ============================================================ */
+
+/* ============================================================
+   CONFIG
+   ============================================================ */
+const CONFIG = {
+  themes: [
+    { id:'elegant-pro',    label:'Elegant Pro',     hint:'Тёплая слоновая кость, бронза' },
+    { id:'academic',       label:'Academic',        hint:'Строгий, навy, академическая сетка' },
+    { id:'oxford',         label:'Oxford',          hint:'Университетский, бордо' },
+    { id:'editorial',      label:'Editorial',       hint:'Журнальная типографика' },
+    { id:'swiss-academic', label:'Swiss Academic',  hint:'Минимализм, один акцент' },
+    { id:'premium-paper',  label:'Premium Paper',   hint:'Тёплая бумага, бронза' },
+    { id:'classic-blue',   label:'Classic Blue',    hint:'Классика, синий' },
+  ],
+  densities: [
+    { id:'normal',  label:'Standard',      hint:'Максимальная читаемость' },
+    { id:'compact', label:'Compact',       hint:'Экономия пространства' },
+    { id:'ultra',   label:'Ultra Compact', hint:'Максимальное заполнение A4' },
+  ],
+  workTypes: ['СОР', 'СОЧ', 'Тест', 'Контрольная работа', 'Диагностическая работа'],
+  grades: [7, 8, 9, 10, 11],
+  curriculum: {
+    7: ['Введение в физику. Физические величины и измерения','Механическое движение','Взаимодействие тел. Масса и сила','Давление твёрдых тел, жидкостей и газов','Работа, мощность, энергия','Простые механизмы'],
+    8: ['Тепловые явления. Внутренняя энергия','Изменение агрегатных состояний вещества','Электрические явления. Электрический ток','Электромагнитные явления','Световые явления'],
+    9: ['Кинематика','Динамика. Законы Ньютона','Законы сохранения в механике','Механические колебания и волны','Электромагнитные явления','Строение атома и атомного ядра'],
+    10: ['Молекулярно-кинетическая теория','Термодинамика','Электростатика','Законы постоянного тока'],
+    11: ['Магнитное поле. Электромагнитная индукция','Механические и электромагнитные колебания','Волновая оптика','Элементы квантовой физики'],
+  },
+  blockLibrary: [
+    { type:'single',    label:'С единственным ответом', desc:'Один правильный вариант из 4',       defaultPoints:1 },
+    { type:'multiple',  label:'С множественным ответом', desc:'Минимум два правильных варианта',    defaultPoints:1 },
+    { type:'calc',      label:'Расчётная задача',        desc:'Дано / решение / ответ',              defaultPoints:2 },
+    { type:'short',     label:'Краткий ответ',           desc:'Открытый вопрос без вариантов',       defaultPoints:1 },
+    { type:'truefalse', label:'Верно / Неверно',         desc:'Утверждения о физических явлениях',   defaultPoints:1 },
+    { type:'matching',  label:'Соответствие',            desc:'Величины ↔ единицы, законы ↔ формулы', defaultPoints:2 },
+  ],
+};
+
+/* ============================================================
+   STATE — single source of truth
+   ============================================================ */
+const state = {
+  assignment: null, // normalized assignment model (see Normalize.assignment)
+  rawAssignmentJson: null, // last parsed raw JSON (for download / re-normalize)
+
+  document: {
+    activeVariant: null, // variant id
+    edits: {},            // editKey -> plain text value
+  },
+
+  view: {
+    mode: 'student',      // 'student' | 'teacher'
+    theme: 'elegant-pro',
+    density: 'normal',
+  },
+
+  ui: {
+    currentTab: 'prompt',
+    promptBuilder: {
+      grade: 8,
+      topic: null,
+      workType: 'СОР',
+      variantsCount: 1,
+      selectedBlocks: [], // {uid, type, count, points}
+      aiResponseText: '',
+    },
+    validation: { errors: [], warnings: [], ok: false, ranOnce:false },
+    pagination: { pages: [] }, // computed layout info (debug)
+  },
+};
+
+
+/* ============================================================
+   UTILITIES
+   ============================================================ */
+const Util = {
+  uid(prefix){ return prefix + '_' + Math.random().toString(36).slice(2,9); },
+  clamp(n,min,max){ return Math.max(min, Math.min(max,n)); },
+  deepClone(obj){ return JSON.parse(JSON.stringify(obj)); },
+  isPlainObject(v){ return v !== null && typeof v === 'object' && !Array.isArray(v); },
+  toPlainText(str){
+    // Defensive string coercion only. Deliberately does NOT round-trip through
+    // innerHTML: contenteditable already yields decoded plain text via
+    // innerText/textContent, and re-parsing that as HTML would corrupt any
+    // legitimate '<' or '>' characters (e.g. physics inequalities like "v < 5 м/с").
+    if (str === null || str === undefined) return '';
+    return String(str);
+  },
+  numOrNull(v){
+    if (v === null || v === undefined || v === '') return null;
+    const n = Number(v);
+    return Number.isFinite(n) ? n : null;
+  },
+};
+
+/* ============================================================
+   ESCAPING — never assign raw user data into innerHTML
+   ============================================================ */
+const Esc = {
+  html(str){
+    if (str === null || str === undefined) return '';
+    return String(str)
+      .replace(/&/g,'&amp;')
+      .replace(/</g,'&lt;')
+      .replace(/>/g,'&gt;')
+      .replace(/"/g,'&quot;')
+      .replace(/'/g,'&#39;');
+  },
+  // Preserves line breaks from plain text (given:, criteria multi-line) as <br>
+  htmlMultiline(str){
+    return Esc.html(str).replace(/\n/g,'<br>');
+  },
+  attr(str){ return Esc.html(str); },
+};
+
+
+/* ============================================================
+   NORMALIZATION
+   Accepts old and new JSON shapes. Never mutates input.
+   Produces the single internal document model used everywhere.
+   ============================================================ */
+const Normalize = {
+
+  assignment(raw){
+    if (!Util.isPlainObject(raw)) {
+      throw new Error('assignment.json должен быть объектом JSON.');
+    }
+    const src = Util.deepClone(raw);
+
+    const meta = Normalize.meta(src.meta || src);
+
+    // Accept: variants[], variantsData[], or a flat tasks[] (old single-variant format)
+    let rawVariants = src.variants || src.variantsData || null;
+    if (!rawVariants) {
+      const flatTasks = src.tasks || src.items || [];
+      rawVariants = [{ id:'v1', label:'Вариант 1', tasks: flatTasks }];
+    }
+    if (!Array.isArray(rawVariants)) rawVariants = [rawVariants];
+
+    const variants = rawVariants.map((v, i) => Normalize.variant(v, i));
+
+    return { meta, variants };
+  },
+
+  meta(rawMeta){
+    rawMeta = Util.isPlainObject(rawMeta) ? rawMeta : {};
+    const criteriaRaw = rawMeta.criteria;
+    let criteria = [];
+    if (Array.isArray(criteriaRaw)) criteria = criteriaRaw.map(c => String(c));
+    else if (typeof criteriaRaw === 'string' && criteriaRaw.trim()) criteria = criteriaRaw.split('\n').filter(Boolean);
+
+    return {
+      subject: rawMeta.subject || 'Физика',
+      grade: rawMeta.grade || rawMeta.class || null,
+      workType: rawMeta.workType || rawMeta.type_of_work || 'СОР',
+      title: rawMeta.title || rawMeta.name || 'Рабочий лист',
+      topic: rawMeta.topic || rawMeta.theme || '',
+      duration: rawMeta.duration || '',
+      date: rawMeta.date || '',
+      maxScore: Util.numOrNull(rawMeta.maxScore) ,
+      criteria,
+    };
+  },
+
+  variant(rawVariant, index){
+    rawVariant = Util.isPlainObject(rawVariant) ? rawVariant : {};
+    const id = rawVariant.id || ('v' + (index+1));
+    const label = rawVariant.label || rawVariant.title || ('Вариант ' + (index+1));
+    const rawTasks = Array.isArray(rawVariant.tasks) ? rawVariant.tasks
+                    : Array.isArray(rawVariant.items) ? rawVariant.items : [];
+    const tasks = rawTasks.map((t, i) => Normalize.task(t, i, id));
+    return { id, label, tasks };
+  },
+
+  task(rawTask, index, variantId){
+    rawTask = Util.isPlainObject(rawTask) ? rawTask : {};
+    const number = index + 1;
+    const id = rawTask.id || ('t' + number);
+    const editKeyBase = variantId + '.' + id;
+
+    const type = rawTask.type || 'unknown';
+    const points = Util.numOrNull(rawTask.points);
+
+    const base = {
+      id, editKeyBase, number, type,
+      question: rawTask.question || rawTask.text || '',
+      points: points === null ? 1 : points,
+      descriptor: rawTask.descriptor || rawTask.criteria_text || '',
+      raw: rawTask, // kept for unknown-type fallback rendering
+    };
+
+    if (type === 'single') {
+      const options = Array.isArray(rawTask.options) ? rawTask.options.map(o => String(o)) : [];
+      let correct = rawTask.correct;
+      correct = (typeof correct === 'number') ? correct : Util.numOrNull(correct);
+      return Object.assign(base, { options, correct });
+    }
+
+    if (type === 'multiple') {
+      const options = Array.isArray(rawTask.options) ? rawTask.options.map(o => String(o)) : [];
+      let correct = Array.isArray(rawTask.correct) ? rawTask.correct.map(Number) : [];
+      return Object.assign(base, { options, correct });
+    }
+
+    if (type === 'calc') {
+      const given = rawTask.given || rawTask.dано || '';
+      const find = rawTask.find || rawTask.findLabel || '';
+      const answer = rawTask.answer || '';
+      const tolerance = Util.numOrNull(rawTask.tolerance);
+      const solution = Normalize.solution(rawTask.solution);
+      return Object.assign(base, { given, find, answer, tolerance, solution, hasSolution: solution !== null });
+    }
+
+    if (type === 'short') {
+      const answer = rawTask.answer || '';
+      const tolerance = Util.numOrNull(rawTask.tolerance);
+      return Object.assign(base, { answer, tolerance });
+    }
+
+    if (type === 'truefalse') {
+      const statements = Array.isArray(rawTask.statements) ? rawTask.statements.map(s => String(s)) : [];
+      const correct = Array.isArray(rawTask.correct) ? rawTask.correct.map(Boolean) : [];
+      return Object.assign(base, { statements, correct });
+    }
+
+    if (type === 'matching') {
+      const left = Array.isArray(rawTask.left) ? rawTask.left.map(s => String(s)) : [];
+      const right = Array.isArray(rawTask.right) ? rawTask.right.map(s => String(s)) : [];
+      const correct = Array.isArray(rawTask.correct) ? rawTask.correct.map(Number) : [];
+      // Older/hand-written assignment.json may carry type:"matching" without the
+      // left/right/correct shape below (it used to be a passthrough fallback
+      // type). Keep that working: hasPairs=false routes to the same safe
+      // fallback block matching always used, so nothing that used to render
+      // now breaks.
+      const hasPairs = left.length >= 2 && right.length >= 2 && correct.length === left.length;
+      return Object.assign(base, { left, right, correct, hasPairs, unknown: !hasPairs });
+    }
+
+    // TABLE / FORMULA / UNKNOWN — safe passthrough fallback
+    return Object.assign(base, { unknown: type !== 'table' && type !== 'formula' });
+  },
+
+  // Accepts {formula,substitution,calculation,conclusion} OR {steps:[{label,text}]}
+  solution(rawSolution){
+    if (!Util.isPlainObject(rawSolution) || Object.keys(rawSolution).length === 0) return null;
+
+    if (Array.isArray(rawSolution.steps) && rawSolution.steps.length) {
+      const steps = rawSolution.steps.map(s => ({
+        label: (s && s.label) || '',
+        text: (s && s.text) || '',
+      }));
+      return { kind:'steps', steps };
+    }
+
+    const fields = ['formula','substitution','calculation','conclusion'];
+    const hasAny = fields.some(f => rawSolution[f] !== undefined && rawSolution[f] !== null && rawSolution[f] !== '');
+    if (!hasAny) return null;
+
+    return {
+      kind:'fixed',
+      formula: rawSolution.formula || '',
+      substitution: rawSolution.substitution || '',
+      calculation: rawSolution.calculation || '',
+      conclusion: rawSolution.conclusion || '',
+    };
+  },
+};
+
+
+/* ============================================================
+   VALIDATION
+   Errors block document build; warnings do not.
+   ============================================================ */
+const Validate = {
+
+  assignment(model){
+    const errors = [];
+    const warnings = [];
+
+    if (!model.variants || !model.variants.length) {
+      errors.push('assignment.json не содержит вариантов заданий (variants).');
+      return { ok:false, errors, warnings };
+    }
+
+    if (!model.meta.grade) warnings.push('Не указан класс (meta.grade).');
+    if (!model.meta.title) warnings.push('Не указано название работы (meta.title).');
+
+    model.variants.forEach(v => {
+      if (!v.tasks.length) {
+        warnings.push('Вариант «' + v.label + '» не содержит заданий.');
+        return;
+      }
+      let sumPoints = 0;
+      v.tasks.forEach(t => {
+        const r = Validate.task(t);
+        errors.push(...r.errors.map(e => '[' + v.label + ' · Задание №' + t.number + '] ' + e));
+        warnings.push(...r.warnings.map(w => '[' + v.label + ' · Задание №' + t.number + '] ' + w));
+        sumPoints += (t.points || 0);
+      });
+      if (model.meta.maxScore !== null && sumPoints !== model.meta.maxScore) {
+        warnings.push('Вариант «' + v.label + '»: указано maxScore = ' + model.meta.maxScore +
+          ', фактическая сумма баллов = ' + sumPoints + ' (разница ' + (sumPoints - model.meta.maxScore > 0 ? '+' : '') + (sumPoints - model.meta.maxScore) + ').');
+      }
+    });
+
+    return { ok: errors.length === 0, errors, warnings };
+  },
+
+  task(t){
+    if (t.type === 'single') return Validate.single(t);
+    if (t.type === 'multiple') return Validate.multiple(t);
+    if (t.type === 'calc') return Validate.calc(t);
+    if (t.type === 'short') return Validate.short(t);
+    if (t.type === 'truefalse') return Validate.truefalse(t);
+    if (t.type === 'matching') return Validate.matching(t);
+    if (t.type === 'table' || t.type === 'formula') {
+      return { errors:[], warnings:['Тип задания «' + t.type + '» рендерится базовым fallback-блоком.'] };
+    }
+    return { errors:[], warnings:['Неподдерживаемый тип задания: «' + t.type + '». Будет показан безопасный fallback.'] };
+  },
+
+  single(t){
+    const errors = [], warnings = [];
+    if (!t.question) warnings.push('Пустой текст вопроса.');
+    if (!t.options || t.options.length < 2) errors.push('options отсутствует или содержит менее двух вариантов.');
+    if (t.correct === null || t.correct === undefined) {
+      errors.push('correct не указан.');
+    } else if (typeof t.correct !== 'number') {
+      errors.push('correct должен быть одним числовым индексом.');
+    } else if (!t.options || t.correct < 0 || t.correct >= t.options.length) {
+      errors.push('correct указывает на несуществующий индекс варианта (' + t.correct + ').');
+    }
+    return { errors, warnings };
+  },
+
+  multiple(t){
+    const errors = [], warnings = [];
+    if (!t.question) warnings.push('Пустой текст вопроса.');
+    if (!t.options || t.options.length < 2) errors.push('options отсутствует или содержит менее двух вариантов.');
+    if (!Array.isArray(t.correct)) {
+      errors.push('correct должен быть массивом индексов.');
+    } else {
+      if (t.correct.length < 2) errors.push('correct должен содержать минимум два правильных индекса.');
+      const dupSet = new Set();
+      t.correct.forEach(idx => {
+        if (dupSet.has(idx)) errors.push('correct содержит дублирующийся индекс: ' + idx + '.');
+        dupSet.add(idx);
+        if (!t.options || idx < 0 || idx >= t.options.length) errors.push('correct указывает на несуществующий индекс варианта (' + idx + ').');
+      });
+    }
+    return { errors, warnings };
+  },
+
+  calc(t){
+    const errors = [], warnings = [];
+    if (!t.question) errors.push('question обязателен для расчётной задачи.');
+    if (!t.given) errors.push('given обязателен для расчётной задачи.');
+    if (!t.answer) errors.push('answer обязателен для расчётной задачи.');
+    if (t.points === null || t.points === undefined) errors.push('points обязателен для расчётной задачи.');
+
+    if (!t.solution) {
+      warnings.push('Расчётная задача не содержит пошагового решения (solution). В режиме учителя будет показан только итоговый ответ.');
+    } else if (t.solution.kind === 'fixed') {
+      ['formula','substitution','calculation','conclusion'].forEach(f => {
+        if (!t.solution[f]) warnings.push('В solution отсутствует поле «' + f + '».');
+      });
+    } else if (t.solution.kind === 'steps') {
+      if (!t.solution.steps.length) warnings.push('solution.steps пуст.');
+    }
+    return { errors, warnings };
+  },
+
+  short(t){
+    const errors = [], warnings = [];
+    if (!t.question) errors.push('question обязателен для задания с кратким ответом.');
+    if (!t.answer) errors.push('answer обязателен для задания с кратким ответом.');
+    if (t.points === null || t.points === undefined) errors.push('points обязателен для задания с кратким ответом.');
+    return { errors, warnings };
+  },
+
+  truefalse(t){
+    const errors = [], warnings = [];
+    if (!t.question) warnings.push('Пустой вводный текст к утверждениям.');
+    if (!t.statements || t.statements.length < 2) errors.push('statements отсутствует или содержит менее двух утверждений.');
+    if (!Array.isArray(t.correct) || t.correct.length !== (t.statements||[]).length) {
+      errors.push('correct должен быть массивом true/false той же длины, что и statements.');
+    }
+    return { errors, warnings };
+  },
+
+  matching(t){
+    const errors = [], warnings = [];
+    if (!t.hasPairs) {
+      warnings.push('Задание «matching» без корректных left/right/correct рендерится базовым fallback-блоком.');
+      return { errors, warnings };
+    }
+    if (!t.question) warnings.push('Пустой вводный текст к заданию на соответствие.');
+    if (t.left.length !== t.right.length) warnings.push('Число элементов left и right не совпадает — часть right останется без пары.');
+    t.correct.forEach((idx, i) => {
+      if (idx === null || idx === undefined || Number.isNaN(idx) || idx < 0 || idx >= t.right.length) {
+        errors.push('correct[' + i + '] указывает на несуществующий элемент right (' + idx + ').');
+      }
+    });
+    if (t.points === null || t.points === undefined) errors.push('points обязателен для задания на соответствие.');
+    return { errors, warnings };
+  },
+};
+
+
+/* ============================================================
+   EDIT SYSTEM
+   Edits are keyed by a stable data-edit-key, stored as plain text
+   only (never HTML), independent of the DOM, and merged into the
+   model at render time: ORIGINAL DATA + USER EDITS = FINAL VIEW.
+   ============================================================ */
+const EditSystem = {
+
+  saveEdit(key, value){
+    state.document.edits[key] = Util.toPlainText(value);
+  },
+
+  getEdit(key){
+    return Object.prototype.hasOwnProperty.call(state.document.edits, key)
+      ? state.document.edits[key] : undefined;
+  },
+
+  // Returns a deep-cloned model with all matching edits applied.
+  applyEdits(model){
+    const out = Util.deepClone(model);
+    const edits = state.document.edits;
+
+    const metaFieldKey = k => 'meta.' + k;
+    ['title','topic','duration','date'].forEach(f => {
+      const v = EditSystem.getEdit(metaFieldKey(f));
+      if (v !== undefined) out.meta[f] = v;
+    });
+    if (out.meta.criteria) {
+      out.meta.criteria = out.meta.criteria.map((c, i) => {
+        const v = EditSystem.getEdit('meta.criteria.' + i);
+        return v !== undefined ? v : c;
+      });
+    }
+
+    out.variants.forEach(v => {
+      v.tasks.forEach(t => {
+        const base = t.editKeyBase;
+        const get = suffix => EditSystem.getEdit(base + '.' + suffix);
+
+        let v1;
+        if ((v1 = get('question')) !== undefined) t.question = v1;
+        if ((v1 = get('descriptor')) !== undefined) t.descriptor = v1;
+
+        if (t.type === 'single' || t.type === 'multiple') {
+          if (t.options) t.options = t.options.map((o,i) => {
+            const ov = get('options.' + i);
+            return ov !== undefined ? ov : o;
+          });
+        }
+
+        if (t.type === 'calc' || t.type === 'short') {
+          if ((v1 = get('answer')) !== undefined) t.answer = v1;
+        }
+
+        if (t.type === 'calc') {
+          if ((v1 = get('given')) !== undefined) t.given = v1;
+          if (t.solution) {
+            if (t.solution.kind === 'fixed') {
+              ['formula','substitution','calculation','conclusion'].forEach(f => {
+                const sv = get('solution.' + f);
+                if (sv !== undefined) t.solution[f] = sv;
+              });
+            } else if (t.solution.kind === 'steps') {
+              t.solution.steps = t.solution.steps.map((s, i) => {
+                const sv = get('solution.step.' + i + '.text');
+                return sv !== undefined ? Object.assign({}, s, { text: sv }) : s;
+              });
+            }
+          }
+        }
+
+        if (t.type === 'truefalse' && t.statements) {
+          t.statements = t.statements.map((s, i) => {
+            const sv = get('statements.' + i);
+            return sv !== undefined ? sv : s;
+          });
+        }
+
+        if (t.type === 'matching' && t.hasPairs) {
+          if (t.left) t.left = t.left.map((l, i) => {
+            const lv = get('left.' + i);
+            return lv !== undefined ? lv : l;
+          });
+          if (t.right) t.right = t.right.map((r, i) => {
+            const rv = get('right.' + i);
+            return rv !== undefined ? rv : r;
+          });
+        }
+      });
+    });
+
+    return out;
+  },
+
+  // Attaches input/blur/change listeners to every [data-edit-key] under root.
+  bind(root){
+    root.querySelectorAll('[data-edit-key]').forEach(el => {
+      const key = el.getAttribute('data-edit-key');
+      const handler = () => {
+        const text = Util.toPlainText(el.innerText !== undefined ? el.innerText : el.textContent);
+        EditSystem.saveEdit(key, text);
+        Toast.show('Изменение сохранено');
+      };
+      el.addEventListener('blur', handler);
+      el.addEventListener('input', () => { /* live, no toast spam */ EditSystem.saveEdit(key, el.innerText); });
+    });
+  },
+};
+
+
+/* ============================================================
+   TASK RENDERERS
+   Pure functions: (task, context) -> HTML string.
+   context = { mode:'student'|'teacher', variantId }
+   Student renderer NEVER emits solution/correct/answer markup.
+   ============================================================ */
+const TaskRenderer = {
+
+  renderTask(task, context){
+    if (task.type === 'single') return TaskRenderer.renderSingleTask(task, context);
+    if (task.type === 'multiple') return TaskRenderer.renderMultipleTask(task, context);
+    if (task.type === 'calc') return TaskRenderer.renderCalcTask(task, context);
+    if (task.type === 'short') return TaskRenderer.renderShortTask(task, context);
+    if (task.type === 'truefalse') return TaskRenderer.renderTrueFalseTask(task, context);
+    if (task.type === 'matching' && task.hasPairs) return TaskRenderer.renderMatchingTask(task, context);
+    if (task.type === 'table') return TaskRenderer.renderTableTask(task, context);
+    if (task.type === 'matching') return TaskRenderer.renderMatchingFallbackTask(task, context);
+    if (task.type === 'formula') return TaskRenderer.renderFormulaTask(task, context);
+    return TaskRenderer.renderUnknownTask(task, context);
+  },
+
+  taskHead(task){
+    return `
+      <div class="ws-task-head">
+        <div class="ws-task-num">Задание №${task.number}</div>
+        <div class="ws-task-points">${Esc.html(task.points)} ${TaskRenderer.pointsWord(task.points)}</div>
+      </div>`;
+  },
+
+  pointsWord(n){
+    n = Math.abs(n) % 100;
+    const n1 = n % 10;
+    if (n > 10 && n < 20) return 'баллов';
+    if (n1 > 1 && n1 < 5) return 'балла';
+    if (n1 === 1) return 'балл';
+    return 'баллов';
+  },
+
+  questionBlock(task, context){
+    const key = task.editKeyBase + '.question';
+    return `<div class="ws-task-question" data-edit-key="${Esc.attr(key)}" contenteditable="true">${Esc.htmlMultiline(task.question)}</div>`;
+  },
+
+  descriptorBlock(task, context){
+    if (!task.descriptor) return '';
+    const key = task.editKeyBase + '.descriptor';
+    return `<div class="ws-descriptor">Дескриптор: <span data-edit-key="${Esc.attr(key)}" contenteditable="true">${Esc.html(task.descriptor)}</span></div>`;
+  },
+
+  renderSingleTask(task, context){
+    const opts = (task.options || []).map((opt, i) => {
+      const letter = ['А','Б','В','Г','Д','Е'][i] || (i+1);
+      const isCorrect = context.mode === 'teacher' && task.correct === i;
+      const key = task.editKeyBase + '.options.' + i;
+      return `
+        <div class="ws-option">
+          <span class="ws-option-mark round${isCorrect ? ' correct' : ''}">${isCorrect ? '✓' : ''}</span>
+          <span><span class="ws-option-label">${letter})</span> <span data-edit-key="${Esc.attr(key)}" contenteditable="true">${Esc.html(opt)}</span></span>
+        </div>`;
+    }).join('');
+    return `
+      <div class="ws-task" data-task-id="${Esc.attr(task.editKeyBase)}" data-task-type="single">
+        ${TaskRenderer.taskHead(task)}
+        ${TaskRenderer.questionBlock(task, context)}
+        <div class="ws-options">${opts}</div>
+        ${context.mode === 'teacher' ? TaskRenderer.descriptorBlock(task, context) : ''}
+      </div>`;
+  },
+
+  renderMultipleTask(task, context){
+    const correctSet = new Set(task.correct || []);
+    const opts = (task.options || []).map((opt, i) => {
+      const letter = ['А','Б','В','Г','Д','Е'][i] || (i+1);
+      const isCorrect = context.mode === 'teacher' && correctSet.has(i);
+      const key = task.editKeyBase + '.options.' + i;
+      return `
+        <div class="ws-option">
+          <span class="ws-option-mark square${isCorrect ? ' correct' : ''}">${isCorrect ? '✓' : ''}</span>
+          <span><span class="ws-option-label">${letter})</span> <span data-edit-key="${Esc.attr(key)}" contenteditable="true">${Esc.html(opt)}</span></span>
+        </div>`;
+    }).join('');
+    return `
+      <div class="ws-task" data-task-id="${Esc.attr(task.editKeyBase)}" data-task-type="multiple">
+        ${TaskRenderer.taskHead(task)}
+        ${TaskRenderer.questionBlock(task, context)}
+        <div class="ws-options">${opts}</div>
+        ${context.mode === 'teacher' ? TaskRenderer.descriptorBlock(task, context) : ''}
+      </div>`;
+  },
+
+  renderCalcTask(task, context){
+    const givenKey = task.editKeyBase + '.given';
+    const givenBlock = `
+      <div class="ws-given-find">
+        <div>
+          <div class="ws-given-title">Дано</div>
+          <div class="ws-given-body" data-edit-key="${Esc.attr(givenKey)}" contenteditable="true">${Esc.htmlMultiline(task.given)}</div>
+        </div>
+        <div>
+          <div class="ws-find-title">Найти</div>
+          <div class="ws-given-body">${task.find ? Esc.html(task.find) : ''} — ?</div>
+        </div>
+      </div>`;
+
+    let solutionBlock = '';
+    let answerBlock = '';
+
+    if (context.mode === 'teacher') {
+      solutionBlock = TaskRenderer.renderSolutionBlock(task, context);
+      const ansKey = task.editKeyBase + '.answer';
+      answerBlock = `
+        <div class="ws-answer-line">
+          <span class="ws-answer-label">Ответ:</span>
+          <span class="ws-answer-value" data-edit-key="${Esc.attr(ansKey)}" contenteditable="true">${Esc.html(task.answer)}</span>
+        </div>`;
+    } else {
+      solutionBlock = `
+        <div class="ws-given-title" style="margin-top:2px;">Решение</div>
+        <div class="ws-solution-area"></div>
+        <div class="ws-answer-line">
+          <span class="ws-answer-label">Ответ:</span>
+          <span class="ws-answer-fill"></span>
+        </div>`;
+    }
+
+    return `
+      <div class="ws-task" data-task-id="${Esc.attr(task.editKeyBase)}" data-task-type="calc">
+        ${TaskRenderer.taskHead(task)}
+        ${TaskRenderer.questionBlock(task, context)}
+        ${givenBlock}
+        ${solutionBlock}
+        ${answerBlock}
+        ${context.mode === 'teacher' ? TaskRenderer.descriptorBlock(task, context) : ''}
+      </div>`;
+  },
+
+  renderTableTask(task, context){
+    return `
+      <div class="ws-task" data-task-id="${Esc.attr(task.editKeyBase)}" data-task-type="table">
+        ${TaskRenderer.taskHead(task)}
+        ${TaskRenderer.questionBlock(task, context)}
+        <div class="ws-descriptor">⚠ Тип задания «table» использует базовый шаблон отображения.</div>
+      </div>`;
+  },
+  renderMatchingFallbackTask(task, context){
+    return `
+      <div class="ws-task" data-task-id="${Esc.attr(task.editKeyBase)}" data-task-type="matching">
+        ${TaskRenderer.taskHead(task)}
+        ${TaskRenderer.questionBlock(task, context)}
+        <div class="ws-descriptor">⚠ Задание «matching» без left/right/correct использует базовый шаблон отображения.</div>
+      </div>`;
+  },
+  renderFormulaTask(task, context){
+    return `
+      <div class="ws-task" data-task-id="${Esc.attr(task.editKeyBase)}" data-task-type="formula">
+        ${TaskRenderer.taskHead(task)}
+        ${TaskRenderer.questionBlock(task, context)}
+        <div class="ws-descriptor">⚠ Тип задания «formula» использует базовый шаблон отображения.</div>
+      </div>`;
+  },
+
+  renderUnknownTask(task, context){
+    return `
+      <div class="ws-task" data-task-id="${Esc.attr(task.editKeyBase)}" data-task-type="unknown">
+        ${TaskRenderer.taskHead(task)}
+        <div class="ws-solution-warning">⚠ Неподдерживаемый тип задания: «${Esc.html(task.type)}». Показан безопасный fallback.</div>
+        ${TaskRenderer.questionBlock(task, context)}
+      </div>`;
+  },
+
+  // Open question with no options: question + a single answer line.
+  // Same edit-key / student-vs-teacher pattern as calc, minus given/find/solution.
+  renderShortTask(task, context){
+    const ansKey = task.editKeyBase + '.answer';
+    const answerBlock = context.mode === 'teacher' ? `
+      <div class="ws-answer-line">
+        <span class="ws-answer-label">Ответ:</span>
+        <span class="ws-answer-value" data-edit-key="${Esc.attr(ansKey)}" contenteditable="true">${Esc.html(task.answer)}</span>
+      </div>` : `
+      <div class="ws-answer-line">
+        <span class="ws-answer-label">Ответ:</span>
+        <span class="ws-answer-fill"></span>
+      </div>`;
+    return `
+      <div class="ws-task" data-task-id="${Esc.attr(task.editKeyBase)}" data-task-type="short">
+        ${TaskRenderer.taskHead(task)}
+        ${TaskRenderer.questionBlock(task, context)}
+        ${answerBlock}
+        ${context.mode === 'teacher' ? TaskRenderer.descriptorBlock(task, context) : ''}
+      </div>`;
+  },
+
+  // A short list of statements about physical phenomena; student marks each
+  // Верно/Неверно, teacher sees which mark is correct.
+  renderTrueFalseTask(task, context){
+    const items = (task.statements || []).map((stmt, i) => {
+      const isTrue = context.mode === 'teacher' && task.correct[i] === true;
+      const isFalse = context.mode === 'teacher' && task.correct[i] === false;
+      const key = task.editKeyBase + '.statements.' + i;
+      return `
+        <div class="ws-tf-item">
+          <div class="ws-tf-text"><b>${i+1}.</b> <span data-edit-key="${Esc.attr(key)}" contenteditable="true">${Esc.html(stmt)}</span></div>
+          <div class="ws-tf-choices">
+            <span class="ws-tf-choice"><span class="ws-option-mark round${isTrue ? ' correct' : ''}">${isTrue ? '✓' : ''}</span><span class="ws-tf-choice-label">Верно</span></span>
+            <span class="ws-tf-choice"><span class="ws-option-mark round${isFalse ? ' correct' : ''}">${isFalse ? '✓' : ''}</span><span class="ws-tf-choice-label">Неверно</span></span>
+          </div>
+        </div>`;
+    }).join('');
+    return `
+      <div class="ws-task" data-task-id="${Esc.attr(task.editKeyBase)}" data-task-type="truefalse">
+        ${TaskRenderer.taskHead(task)}
+        ${task.question ? TaskRenderer.questionBlock(task, context) : ''}
+        ${items}
+        ${context.mode === 'teacher' ? TaskRenderer.descriptorBlock(task, context) : ''}
+      </div>`;
+  },
+
+  // Matching pairs: left items numbered, right items lettered; correct[i] is
+  // the index into right[] matching left[i]. Fits physics well — quantities
+  // to units, phenomena to descriptions, laws to formulas.
+  renderMatchingTask(task, context){
+    const letters = ['А','Б','В','Г','Д','Е','Ж','З'];
+    const leftCol = task.left.map((item, i) => {
+      const key = task.editKeyBase + '.left.' + i;
+      const letter = letters[task.correct[i]] || '?';
+      const answer = context.mode === 'teacher'
+        ? `<span class="ws-matching-answer correct">${letter}</span>`
+        : `<span class="ws-matching-answer"></span>`;
+      return `
+        <div class="ws-matching-item">
+          <span class="ws-matching-mark">${i+1}.</span>
+          <span class="ws-matching-text" data-edit-key="${Esc.attr(key)}" contenteditable="true">${Esc.html(item)}</span>
+          ${answer}
+        </div>`;
+    }).join('');
+    const rightCol = task.right.map((item, i) => {
+      const key = task.editKeyBase + '.right.' + i;
+      return `
+        <div class="ws-matching-item">
+          <span class="ws-matching-mark">${letters[i] || (i+1)})</span>
+          <span class="ws-matching-text" data-edit-key="${Esc.attr(key)}" contenteditable="true">${Esc.html(item)}</span>
+        </div>`;
+    }).join('');
+    return `
+      <div class="ws-task" data-task-id="${Esc.attr(task.editKeyBase)}" data-task-type="matching">
+        ${TaskRenderer.taskHead(task)}
+        ${TaskRenderer.questionBlock(task, context)}
+        <div class="ws-matching">
+          <div>
+            <div class="ws-matching-col-title">Величина</div>
+            ${leftCol}
+          </div>
+          <div>
+            <div class="ws-matching-col-title">Вариант</div>
+            ${rightCol}
+          </div>
+        </div>
+        ${context.mode === 'teacher' ? TaskRenderer.descriptorBlock(task, context) : ''}
+      </div>`;
+  },
+
+  /* ============================================================
+     SOLUTION RENDERER — teacher-only visual block
+     ============================================================ */
+  renderSolutionBlock(task, context){
+    if (!task.solution) {
+      return `<div class="ws-solution-warning">⚠ Решение отсутствует в исходном assignment.json. Показан только итоговый ответ.</div>`;
+    }
+    const base = task.editKeyBase + '.solution';
+    let steps = '';
+    if (task.solution.kind === 'fixed') {
+      const labels = [['formula','Формула'],['substitution','Подстановка'],['calculation','Вычисление'],['conclusion','Вывод']];
+      steps = labels.map(([field, label]) => {
+        const key = base + '.' + field;
+        return `
+          <div class="ws-solution-step">
+            <div class="ws-solution-step-label">${label}</div>
+            <div class="ws-solution-step-text" data-edit-key="${Esc.attr(key)}" contenteditable="true">${Esc.htmlMultiline(task.solution[field])}</div>
+          </div>`;
+      }).join('');
+    } else {
+      steps = task.solution.steps.map((s, i) => {
+        const key = base + '.step.' + i + '.text';
+        return `
+          <div class="ws-solution-step">
+            <div class="ws-solution-step-label">${Esc.html(s.label)}</div>
+            <div class="ws-solution-step-text" data-edit-key="${Esc.attr(key)}" contenteditable="true">${Esc.htmlMultiline(s.text)}</div>
+          </div>`;
+      }).join('');
+    }
+    return `
+      <div class="ws-solution">
+        <div class="ws-solution-title">Решение</div>
+        ${steps}
+      </div>`;
+  },
+};
+
+
+/* ============================================================
+   DOCUMENT RENDERER
+   Builds full task/header/footer HTML fragments; pagination
+   engine (below) then distributes them across A4 pages.
+   ============================================================ */
+const DocRenderer = {
+
+  renderHeaderFragment(model, context){
+    const m = model.meta;
+    const fieldsBlock = context.mode === 'student' ? `
+      <div class="ws-student-fields">
+        <div class="ws-field-line"><span class="ws-field-label">Ученик:</span><span class="ws-field-fill"></span></div>
+        <div class="ws-field-line"><span class="ws-field-label">Класс:</span><span class="ws-field-fill"></span></div>
+        <div class="ws-field-line"><span class="ws-field-label">Дата:</span><span class="ws-field-fill"></span></div>
+        <div class="ws-field-line"><span class="ws-field-label">Вариант:</span><span class="ws-field-fill"></span></div>
+      </div>` : '';
+
+    const criteriaBlock = (m.criteria && m.criteria.length) ? `
+      <div class="ws-criteria">
+        <div class="ws-criteria-title">Критерии оценивания</div>
+        ${m.criteria.map((c,i) => `<div class="ws-criteria-item"><span class="ws-criteria-check">✓</span><span data-edit-key="meta.criteria.${i}" contenteditable="true">${Esc.html(c)}</span></div>`).join('')}
+      </div>` : '';
+
+    return `
+      <div class="ws-header">
+        <div class="ws-header-top">
+          <div>
+            <div class="ws-eyebrow">${Esc.html(m.subject)} · ${m.grade ? m.grade + ' класс' : ''} · ${Esc.html(m.workType)}</div>
+            <div class="ws-title ws-heading-font" data-edit-key="meta.title" contenteditable="true">${Esc.html(m.title)}</div>
+            <div class="ws-subtitle" data-edit-key="meta.topic" contenteditable="true">${Esc.html(m.topic)}</div>
+          </div>
+          <div class="ws-badge">
+            <div><b>${context.mode === 'teacher' ? 'Учитель' : 'Ученик'}</b></div>
+            <div data-edit-key="meta.duration" contenteditable="true">${Esc.html(m.duration || '—')}</div>
+          </div>
+        </div>
+        ${fieldsBlock}
+      </div>
+      ${criteriaBlock}`;
+  },
+
+  renderTotalFragment(model, context, variant){
+    const sum = variant.tasks.reduce((s,t) => s + (t.points||0), 0);
+    const denom = model.meta.maxScore !== null ? model.meta.maxScore : sum;
+    const scoreText = context.mode === 'teacher' ? `${denom} / ${denom}` : `______ / ${denom}`;
+    return `
+      <div class="ws-total">
+        <span>Итого:</span>
+        <span class="ws-total-value" data-edit-key="meta.totalOverride" contenteditable="true">${scoreText}</span>
+      </div>`;
+  },
+
+  renderFooterFragment(pageIndex, pageCount, model){
+    const m = model.meta;
+    return `
+      <div class="ws-footer">
+        <div>${Esc.html(m.subject)} · ${m.grade ? m.grade + ' класс' : ''} · ${Esc.html(m.workType)}</div>
+        <div>Страница ${pageIndex} из ${pageCount}</div>
+      </div>`;
+  },
+
+  // Returns an array of "block" HTML strings that pagination will distribute:
+  // [0] = header fragment (must start page 1)
+  // [1..n] = one block per task (kept intact where possible)
+  // [last] = total fragment
+  buildBlocks(model, context, variant){
+    const blocks = [];
+    blocks.push({ kind:'header', html: DocRenderer.renderHeaderFragment(model, context) });
+    variant.tasks.forEach(t => {
+      blocks.push({ kind:'task', html: TaskRenderer.renderTask(t, context) });
+    });
+    blocks.push({ kind:'total', html: DocRenderer.renderTotalFragment(model, context, variant) });
+    return blocks;
+  },
+};
+
+/* ============================================================
+   PAGINATION ENGINE
+   JS-based reflow: measures rendered block heights inside an
+   offscreen A4 page and distributes blocks across as many pages
+   as needed. Falls back to CSS break-inside:avoid as a safety net.
+   Task blocks (question+given+solution+answer+descriptor) are
+   treated as a single unit and moved whole to the next page when
+   they do not fit.
+   ============================================================ */
+const Paginator = {
+  PAGE_HEIGHT_MM: 297,
+  MARGIN_TOP_MM: { normal:16, compact:13, ultra:11 },
+  MARGIN_BOTTOM_MM: { normal:14, compact:11, ultra:9 },
+  MM_TO_PX: 3.7795275591, // at 96dpi
+
+  // footerPx: real measured height of the footer fragment for this document
+  // (varies with density/font, so a fixed guess drifts — see layout()).
+  usablePx(density, footerPx){
+    const top = Paginator.MARGIN_TOP_MM[density] ?? 16;
+    const bottom = Paginator.MARGIN_BOTTOM_MM[density] ?? 14;
+    const gapPx = 6; // rounding/subpixel cushion, independent of footer content
+    return Math.floor((Paginator.PAGE_HEIGHT_MM - top - bottom) * Paginator.MM_TO_PX) - footerPx - gapPx;
+  },
+
+  contentWidthMM(density){
+    const side = Paginator.MARGIN_TOP_MM[density] ?? 16; // side margins mirror top-margin values used in .ws-page padding
+    return 210 - side * 2;
+  },
+
+  // blocks: array of {kind, html}. model is needed to measure a real footer
+  // fragment (its height depends on density/theme, not just a guess).
+  // Returns array of pages, each an array of blocks.
+  layout(blocks, density, model){
+    const measureHost = window.document.createElement('div');
+    measureHost.style.position = 'fixed';
+    measureHost.style.left = '-99999px';
+    measureHost.style.top = '0';
+    measureHost.style.width = Paginator.contentWidthMM(density) + 'mm';
+    measureHost.className = 'ws-page-body ws-root';
+    measureHost.setAttribute('data-theme', state.view.theme);
+    measureHost.setAttribute('data-density', density);
+    measureHost.setAttribute('data-measure', 'true');
+    window.document.body.appendChild(measureHost);
+
+    const heights = blocks.map(b => {
+      const wrap = window.document.createElement('div');
+      wrap.innerHTML = b.html;
+      measureHost.appendChild(wrap);
+      const h = wrap.getBoundingClientRect().height;
+      measureHost.removeChild(wrap);
+      return Math.ceil(h) + 4; // small buffer per block
+    });
+
+    // Real footer height (page numbers/labels don't change its height across
+    // pages), measured the same way as everything else rather than guessed.
+    const footerWrap = window.document.createElement('div');
+    footerWrap.innerHTML = DocRenderer.renderFooterFragment(1, 1, model);
+    measureHost.appendChild(footerWrap);
+    const footerPx = Math.ceil(footerWrap.getBoundingClientRect().height);
+    measureHost.removeChild(footerWrap);
+
+    window.document.body.removeChild(measureHost);
+
+    const limit = Paginator.usablePx(density, footerPx);
+    const pages = [];
+    let current = [];
+    let currentHeight = 0;
+
+    blocks.forEach((b, i) => {
+      const h = heights[i];
+      const fitsAlone = h <= limit;
+      if (current.length && currentHeight + h > limit) {
+        pages.push(current);
+        current = [];
+        currentHeight = 0;
+      }
+      current.push(b);
+      currentHeight += h;
+      if (!fitsAlone) {
+        // Oversized single block (rare, e.g. huge solution): let it overflow this page alone.
+        pages.push(current);
+        current = [];
+        currentHeight = 0;
+      }
+    });
+    if (current.length) pages.push(current);
+    if (!pages.length) pages.push([]);
+    return pages;
+  },
+
+  render(blocks, density, model){
+    const pages = Paginator.layout(blocks, density, model);
+    state.ui.pagination.pages = pages.map(p => p.map(b => b.kind));
+    const pageCount = pages.length;
+    return pages.map((pageBlocks, i) => `
+      <div class="ws-page" data-page="${i+1}">
+        <div class="ws-page-body">
+          ${pageBlocks.map(b => b.html).join('')}
+        </div>
+        ${DocRenderer.renderFooterFragment(i+1, pageCount, model)}
+      </div>`).join('');
+  },
+};
+
+
+/* ============================================================
+   TOAST / FEEDBACK
+   ============================================================ */
+const Toast = {
+  show(msg, kind){
+    const host = window.document.getElementById('toastStack');
+    if (!host) return;
+    const el = window.document.createElement('div');
+    el.className = 'toast px-3.5 py-2 rounded-lg text-[12.5px] shadow-lg ' +
+      (kind === 'error' ? 'bg-red-600 text-white' : kind === 'warn' ? 'bg-amber-500 text-white' : 'bg-[var(--app-ink)] text-white');
+    el.textContent = msg;
+    host.appendChild(el);
+    setTimeout(() => { el.style.opacity = '0'; el.style.transition = 'opacity .25s'; setTimeout(() => el.remove(), 250); }, 1800);
+  },
+};
+
+/* ============================================================
+   DOCUMENT MODULE — ties state → normalize → edits → render → DOM
+   ============================================================ */
+const DocumentModule = {
+
+  getActiveVariant(){
+    if (!state.assignment) return null;
+    const id = state.document.activeVariant;
+    return state.assignment.variants.find(v => v.id === id) || state.assignment.variants[0] || null;
+  },
+
+  build(rawJson){
+    let parsed;
+    try {
+      parsed = typeof rawJson === 'string' ? JSON.parse(rawJson) : rawJson;
+    } catch (e) {
+      state.ui.validation = { ok:false, errors:['Ошибка JSON: ' + e.message], warnings:[], ranOnce:true };
+      Views.renderDocumentView();
+      Toast.show('Ошибка JSON', 'error');
+      return false;
+    }
+
+    let model;
+    try {
+      model = Normalize.assignment(parsed);
+    } catch (e) {
+      state.ui.validation = { ok:false, errors:[e.message], warnings:[], ranOnce:true };
+      Views.renderDocumentView();
+      Toast.show('Ошибка нормализации', 'error');
+      return false;
+    }
+
+    const result = Validate.assignment(model);
+    state.ui.validation = Object.assign({ ranOnce:true }, result);
+
+    state.rawAssignmentJson = parsed;
+    state.assignment = model;
+    state.document.activeVariant = model.variants[0] ? model.variants[0].id : null;
+    state.document.edits = {}; // fresh document → fresh edit space (edits are keyed by variant+task ids from THIS assignment)
+
+    if (!result.ok) {
+      Toast.show('JSON проверен: есть ошибки', 'error');
+    } else if (result.warnings.length) {
+      Toast.show('Документ построен (с предупреждениями)', 'warn');
+    } else {
+      Toast.show('Документ построен');
+    }
+
+    Views.renderDocumentView();
+    return result.ok;
+  },
+
+  renderActiveDocument(){
+    const root = window.document.getElementById('ws-print-root');
+    if (!root) return;
+    if (!state.assignment) {
+      root.innerHTML = '';
+      return;
+    }
+    const variant = DocumentModule.getActiveVariant();
+    if (!variant) { root.innerHTML = ''; return; }
+
+    const merged = EditSystem.applyEdits(state.assignment);
+    const mergedVariant = merged.variants.find(v => v.id === variant.id);
+
+    const context = { mode: state.view.mode, variantId: variant.id };
+    const blocks = DocRenderer.buildBlocks(merged, context, mergedVariant);
+
+    root.setAttribute('data-theme', state.view.theme);
+    root.setAttribute('data-density', state.view.density);
+    root.innerHTML = Paginator.render(blocks, state.view.density, merged);
+
+    EditSystem.bind(root);
+  },
+};
+
+
+/* ============================================================
+   PROMPT BUILDER
+   Assembles a structured JSON prompt instructing the AI to
+   produce assignment.json per the schema, using the blocks the
+   user has added from the library.
+   ============================================================ */
+const PromptBuilder = {
+
+  addBlock(type){
+    const lib = CONFIG.blockLibrary.find(b => b.type === type);
+    if (!lib) return;
+    state.ui.promptBuilder.selectedBlocks.push({
+      uid: Util.uid('blk'), type, count: 1, points: lib.defaultPoints,
+    });
+    Views.renderPromptView();
+  },
+
+  removeBlock(uid){
+    state.ui.promptBuilder.selectedBlocks = state.ui.promptBuilder.selectedBlocks.filter(b => b.uid !== uid);
+    Views.renderPromptView();
+  },
+
+  updateBlock(uid, field, value){
+    const b = state.ui.promptBuilder.selectedBlocks.find(x => x.uid === uid);
+    if (!b) return;
+    b[field] = Util.clamp(Util.numOrNull(value) ?? 1, 1, 50);
+    Views.renderPromptView();
+  },
+
+  totalTasks(){
+    return state.ui.promptBuilder.selectedBlocks.reduce((s,b) => s + b.count, 0);
+  },
+  totalPoints(){
+    return state.ui.promptBuilder.selectedBlocks.reduce((s,b) => s + b.count*b.points, 0);
+  },
+
+  schemaExample(){
+    return {
+      meta: {
+        subject: "Физика", grade: 8, workType: "СОР",
+        title: "СОР №1. Внутренняя энергия и количество теплоты",
+        topic: "Тепловые явления", duration: "40 минут", date: "",
+        maxScore: 14,
+        criteria: ["Применяет формулу Q = cmΔt", "Использует единицы СИ"],
+      },
+      variants: [
+        {
+          id: "v1", label: "Вариант 1",
+          tasks: [
+            { id:"t1", type:"single", question:"...", options:["...","...","...","..."], correct:1, points:1 },
+            { id:"t2", type:"multiple", question:"...", options:["...","...","...","..."], correct:[0,2], points:1 },
+            { id:"t3", type:"calc", question:"...", given:"m = 2 кг; c = 4200 Дж/(кг·°C); Δt = 10 °C", find:"Q",
+              solution:{ formula:"Q = cmΔt", substitution:"Q = 4200 · 2 · 10", calculation:"Q = 84000 Дж", conclusion:"Q = 84 кДж" },
+              answer:"84 кДж", points:2, descriptor:"Применяет формулу количества теплоты.", tolerance:0 },
+            { id:"t4", type:"short", question:"...(открытый вопрос без вариантов)...", answer:"...краткий ожидаемый ответ...", points:1, descriptor:"..." },
+            { id:"t5", type:"truefalse", question:"Отметьте, верны ли утверждения:",
+              statements:["...утверждение 1...","...утверждение 2...","...утверждение 3..."], correct:[true,false,true], points:1 },
+            { id:"t6", type:"matching", question:"Установите соответствие:",
+              left:["...величина 1...","...величина 2...","...величина 3..."],
+              right:["...вариант A...","...вариант Б...","...вариант В..."],
+              correct:[1,0,2], points:2 },
+          ],
+        },
+      ],
+    };
+  },
+
+  buildPromptObject(){
+    const pb = state.ui.promptBuilder;
+    const blocksSummary = pb.selectedBlocks.map(b => {
+      const lib = CONFIG.blockLibrary.find(l => l.type === b.type);
+      return `${b.count} × ${lib.label} (по ${b.points} балл.)`;
+    });
+
+    const instructions = [
+      `Ты — эксперт по методике преподавания физики (${pb.grade} класс, казахстанская учебная программа).`,
+      `Составь задание строго в формате JSON по схеме "schema_example" ниже.`,
+      `Тип работы: ${pb.workType}. Тема: ${pb.topic || '(укажите тему)'}.`,
+      `Количество вариантов: ${pb.variantsCount}.`,
+      `Состав каждого варианта: ${blocksSummary.join(', ') || '(блоки не выбраны)'}.`,
+      `Общий балл каждого варианта должен точно равняться сумме баллов заданий и быть указан в meta.maxScore.`,
+      ``,
+      `Требования к физике:`,
+      `— соответствие классу и теме; корректные физические формулы и вычисления; правильные единицы СИ;`,
+      `— отсутствие выдуманных данных и противоречий; отсутствие нескольких правильных ответов в "single";`,
+      `— минимум двух правильных вариантов в "multiple".`,
+      ``,
+      `Для каждой расчётной задачи (type: "calc") обязательно предоставь:`,
+      `1. Дано  2. Найти  3. Формулу  4. Подстановку  5. Вычисление  6. Итоговый вывод  7. Ответ`,
+      `Заполни solution.formula, solution.substitution, solution.calculation, solution.conclusion — не оставляй их пустыми.`,
+      ``,
+      `Для задания с кратким ответом (type: "short") answer должен быть кратким и однозначным (без вариантов выбора).`,
+      `Для задания "Верно/Неверно" (type: "truefalse") дай минимум 3 самостоятельных утверждения о физических явлениях,`,
+      `correct — массив true/false той же длины, что и statements, без вариантов, где верность неочевидна.`,
+      `Для задания на соответствие (type: "matching") left и right должны быть одной длины (минимум 3), а correct[i] —`,
+      `индекс элемента right, соответствующего left[i]; предпочитай соответствия «величина ↔ единица СИ» или «закон/явление ↔ формула».`,
+      ``,
+      `Сохраняй Unicode-символы физики без изменений: Δ α β γ μ ρ λ η Ω ° × ≤ ≥ и нижние/верхние индексы.`,
+      `Ответом должен быть ТОЛЬКО валидный JSON объекта assignment.json — без пояснений, без markdown-обрамления.`,
+    ].join('\n');
+
+    return {
+      instructions,
+      schema_example: PromptBuilder.schemaExample(),
+    };
+  },
+
+  promptText(){
+    return JSON.stringify(PromptBuilder.buildPromptObject(), null, 2);
+  },
+
+  copyPrompt(){
+    const text = PromptBuilder.promptText();
+    navigator.clipboard?.writeText(text).then(() => Toast.show('JSON скопирован')).catch(() => Toast.show('Не удалось скопировать', 'error'));
+  },
+
+  downloadPrompt(){
+    Util.downloadText('prompt.json', PromptBuilder.promptText());
+    Toast.show('Prompt.json скачан');
+  },
+
+  downloadAssignment(){
+    if (!state.rawAssignmentJson) { Toast.show('Сначала постройте документ', 'error'); return; }
+    Util.downloadText('assignment.json', JSON.stringify(state.rawAssignmentJson, null, 2));
+    Toast.show('assignment.json скачан');
+  },
+
+  validateOnly(){
+    const text = state.ui.promptBuilder.aiResponseText;
+    if (!text.trim()) { Toast.show('Вставьте ответ AI', 'error'); return; }
+    let parsed;
+    try { parsed = JSON.parse(text); }
+    catch (e) { state.ui.validation = { ok:false, errors:['Ошибка JSON: ' + e.message], warnings:[], ranOnce:true }; Views.renderPromptView(); Toast.show('Ошибка JSON', 'error'); return; }
+    let model;
+    try { model = Normalize.assignment(parsed); }
+    catch (e) { state.ui.validation = { ok:false, errors:[e.message], warnings:[], ranOnce:true }; Views.renderPromptView(); Toast.show('Ошибка нормализации', 'error'); return; }
+    const result = Validate.assignment(model);
+    state.ui.validation = Object.assign({ ranOnce:true }, result);
+    Views.renderPromptView();
+    Toast.show(result.ok ? 'JSON успешно проверен' : 'JSON проверен: есть ошибки', result.ok ? undefined : 'error');
+  },
+
+  buildFromResponse(){
+    const text = state.ui.promptBuilder.aiResponseText;
+    if (!text.trim()) { Toast.show('Вставьте ответ AI', 'error'); return; }
+    const ok = DocumentModule.build(text);
+    if (ok || state.assignment) {
+      Events.switchTab('document');
+    }
+  },
+};
+
+Util.downloadText = function(filename, text){
+  const blob = new Blob([text], { type:'application/json;charset=utf-8' });
+  const url = URL.createObjectURL(blob);
+  const a = window.document.createElement('a');
+  a.href = url; a.download = filename;
+  window.document.body.appendChild(a); a.click(); window.document.body.removeChild(a);
+  URL.revokeObjectURL(url);
+};
+
+
+/* ============================================================
+   VIEWS — renders the two top-level tabs (app chrome only;
+   the A4 document itself is rendered by DocumentModule).
+   ============================================================ */
+const Views = {
+
+  renderPromptView(){
+    const host = window.document.getElementById('view-prompt');
+    const pb = state.ui.promptBuilder;
+    const v = state.ui.validation;
+
+    const library = CONFIG.blockLibrary.map(b => `
+      <button class="lib-block w-full text-left border border-[var(--app-line)] bg-white rounded-xl px-3.5 py-3 hover:border-[var(--app-ink)] transition group"
+        onclick="PromptBuilder.addBlock('${b.type}')">
+        <div class="text-[13px] font-semibold">${Esc.html(b.label)}</div>
+        <div class="text-[11px] text-[var(--app-muted)] mt-0.5">${Esc.html(b.desc)}</div>
+        <div class="text-[10.5px] text-[var(--app-accent)] mt-1.5 opacity-0 group-hover:opacity-100 transition">+ добавить в состав работы</div>
+      </button>`).join('');
+
+    const workspaceRows = pb.selectedBlocks.map(b => {
+      const lib = CONFIG.blockLibrary.find(l => l.type === b.type);
+      return `
+        <div class="flex items-center gap-2 border border-[var(--app-line)] rounded-lg px-3 py-2 bg-white">
+          <div class="flex-1">
+            <div class="text-[12.5px] font-medium">${Esc.html(lib.label)}</div>
+          </div>
+          <label class="text-[10.5px] text-[var(--app-muted)] flex items-center gap-1">кол-во
+            <input type="number" min="1" max="50" value="${b.count}" class="w-14 border border-[var(--app-line)] rounded px-1.5 py-1 text-[12px]"
+              onchange="PromptBuilder.updateBlock('${b.uid}','count',this.value)">
+          </label>
+          <label class="text-[10.5px] text-[var(--app-muted)] flex items-center gap-1">балл
+            <input type="number" min="1" max="50" value="${b.points}" class="w-14 border border-[var(--app-line)] rounded px-1.5 py-1 text-[12px]"
+              onchange="PromptBuilder.updateBlock('${b.uid}','points',this.value)">
+          </label>
+          <button class="text-[var(--app-muted)] hover:text-red-600 px-1" onclick="PromptBuilder.removeBlock('${b.uid}')" title="Удалить">✕</button>
+        </div>`;
+    }).join('') || `<div class="text-[12px] text-[var(--app-muted)] italic px-1 py-3">Библиотека пуста — добавьте блоки слева.</div>`;
+
+    const gradeOptions = CONFIG.grades.map(g => `<option value="${g}" ${pb.grade===g?'selected':''}>${g} класс</option>`).join('');
+    const topicDatalistOptions = (CONFIG.curriculum[pb.grade]||[]).map(t => `<option value="${Esc.attr(t)}">`).join('');
+    const workTypeOptions = CONFIG.workTypes.map(w => `<option ${pb.workType===w?'selected':''}>${w}</option>`).join('');
+
+    const validationBlock = Views.validationPanel(v);
+
+    host.innerHTML = `
+      <div class="max-w-[1600px] mx-auto px-5 py-5 grid grid-cols-1 lg:grid-cols-[280px_1fr_420px] gap-4">
+        <!-- LIBRARY -->
+        <section class="space-y-3">
+          <div class="bg-white border border-[var(--app-line)] rounded-xl p-4">
+            <div class="text-[11px] font-semibold uppercase tracking-wide text-[var(--app-muted)] mb-2">Параметры работы</div>
+            <div class="space-y-2.5">
+              <div>
+                <label class="text-[11px] text-[var(--app-muted)]">Класс</label>
+                <select class="w-full border border-[var(--app-line)] rounded-lg px-2.5 py-1.5 text-[12.5px] mt-0.5" onchange="Events.pbSetGrade(this.value)">${gradeOptions}</select>
+              </div>
+              <div>
+                <label class="text-[11px] text-[var(--app-muted)]">Тема</label>
+                <input type="text" list="pb-topic-options" value="${Esc.attr(pb.topic || '')}" placeholder="Выберите из списка или введите свою"
+                  class="w-full border border-[var(--app-line)] rounded-lg px-2.5 py-1.5 text-[12.5px] mt-0.5" onchange="Events.pbSetTopic(this.value)">
+                <datalist id="pb-topic-options">${topicDatalistOptions}</datalist>
+              </div>
+              <div>
+                <label class="text-[11px] text-[var(--app-muted)]">Тип работы</label>
+                <select class="w-full border border-[var(--app-line)] rounded-lg px-2.5 py-1.5 text-[12.5px] mt-0.5" onchange="Events.pbSetWorkType(this.value)">${workTypeOptions}</select>
+              </div>
+              <div>
+                <label class="text-[11px] text-[var(--app-muted)]">Число вариантов</label>
+                <input type="number" min="1" max="8" value="${pb.variantsCount}" class="w-full border border-[var(--app-line)] rounded-lg px-2.5 py-1.5 text-[12.5px] mt-0.5" onchange="Events.pbSetVariants(this.value)">
+              </div>
+            </div>
+          </div>
+          <div>
+            <div class="text-[11px] font-semibold uppercase tracking-wide text-[var(--app-muted)] mb-2 px-1">Библиотека блоков</div>
+            <div class="space-y-2">${library}</div>
+          </div>
+        </section>
+
+        <!-- WORKSPACE -->
+        <section class="space-y-3">
+          <div class="bg-white border border-[var(--app-line)] rounded-xl p-4">
+            <div class="flex items-center justify-between mb-2">
+              <div class="text-[11px] font-semibold uppercase tracking-wide text-[var(--app-muted)]">Состав работы</div>
+              <div class="text-[11px] text-[var(--app-muted)]">${PromptBuilder.totalTasks()} заданий · ${PromptBuilder.totalPoints()} баллов</div>
+            </div>
+            <div class="space-y-2">${workspaceRows}</div>
+          </div>
+          <div class="bg-white border border-[var(--app-line)] rounded-xl p-4">
+            <div class="text-[11px] font-semibold uppercase tracking-wide text-[var(--app-muted)] mb-2">Ответ AI (assignment.json)</div>
+            <textarea id="aiResponseInput" class="w-full h-64 border border-[var(--app-line)] rounded-lg p-3 text-[11.5px] font-mono-app leading-relaxed" placeholder="Вставьте JSON-ответ модели сюда…" oninput="Events.pbSetAiResponse(this.value)">${Esc.html(pb.aiResponseText)}</textarea>
+            <div class="flex gap-2 mt-2.5">
+              <button class="flex-1 bg-[var(--app-ink)] text-white rounded-lg py-2 text-[12.5px] font-medium hover:opacity-90" onclick="PromptBuilder.validateOnly()">Проверить JSON</button>
+              <button class="flex-1 bg-[var(--app-accent)] text-white rounded-lg py-2 text-[12.5px] font-medium hover:opacity-90" onclick="PromptBuilder.buildFromResponse()">Построить документ →</button>
+            </div>
+          </div>
+          ${validationBlock}
+        </section>
+
+        <!-- JSON PREVIEW -->
+        <section class="space-y-3">
+          <div class="bg-white border border-[var(--app-line)] rounded-xl p-4">
+            <div class="flex items-center justify-between mb-2">
+              <div class="text-[11px] font-semibold uppercase tracking-wide text-[var(--app-muted)]">JSON Prompt</div>
+              <div class="flex gap-1.5">
+                <button class="text-[11px] border border-[var(--app-line)] rounded-md px-2.5 py-1 hover:bg-[var(--app-bg)]" onclick="PromptBuilder.copyPrompt()">Copy</button>
+                <button class="text-[11px] border border-[var(--app-line)] rounded-md px-2.5 py-1 hover:bg-[var(--app-bg)]" onclick="PromptBuilder.downloadPrompt()">Download</button>
+              </div>
+            </div>
+            <pre class="text-[10.5px] font-mono-app leading-relaxed bg-[var(--app-bg)] rounded-lg p-3 overflow-auto max-h-[640px] whitespace-pre-wrap">${Esc.html(PromptBuilder.promptText())}</pre>
+          </div>
+        </section>
+      </div>`;
+  },
+
+  validationPanel(v){
+    if (!v.ranOnce) return '';
+    const errs = v.errors.map(e => `<div class="text-[11.5px] text-red-700 flex gap-1.5"><span>✕</span><span>${Esc.html(e)}</span></div>`).join('');
+    const warns = v.warnings.map(w => `<div class="text-[11.5px] text-amber-700 flex gap-1.5"><span>⚠</span><span>${Esc.html(w)}</span></div>`).join('');
+    return `
+      <div class="bg-white border border-[var(--app-line)] rounded-xl p-4">
+        <div class="text-[11px] font-semibold uppercase tracking-wide text-[var(--app-muted)] mb-2">
+          Validation ${v.ok ? '<span class="text-green-700">✓ OK</span>' : '<span class="text-red-700">✕ ошибки</span>'}
+        </div>
+        <div class="space-y-1">${errs}${warns}${(!errs && !warns) ? '<div class="text-[11.5px] text-green-700">Проблем не обнаружено.</div>' : ''}</div>
+      </div>`;
+  },
+
+  renderDocumentView(){
+    const host = window.document.getElementById('view-document');
+    if (!state.assignment) {
+      host.innerHTML = `
+        <div class="max-w-[720px] mx-auto px-5 py-24 text-center">
+          <div class="font-serif-app text-2xl font-bold mb-2">Worksheet Studio</div>
+          <div class="text-[13.5px] text-[var(--app-muted)] leading-relaxed">
+            Вставьте assignment.json и нажмите «Построить документ»,<br>
+            или перейдите в Prompt Builder.
+          </div>
+          <button class="mt-5 bg-[var(--app-ink)] text-white rounded-lg px-5 py-2.5 text-[13px] font-medium" onclick="Events.switchTab('prompt')">Открыть Prompt Builder</button>
+        </div>`;
+      return;
+    }
+
+    const variants = state.assignment.variants;
+    const variantTabs = variants.map(v => `
+      <button class="px-3 py-1.5 rounded-lg text-[12px] font-medium border ${state.document.activeVariant===v.id?'bg-[var(--app-ink)] text-white border-[var(--app-ink)]':'border-[var(--app-line)] hover:bg-[var(--app-bg)]'}"
+        onclick="Events.setVariant('${Esc.attr(v.id)}')">${Esc.html(v.label)}</button>`).join('');
+
+    const themeCards = CONFIG.themes.map(t => `
+      <button class="theme-card text-left border rounded-xl p-2.5 ${state.view.theme===t.id?'border-[var(--app-ink)] ring-1 ring-[var(--app-ink)]':'border-[var(--app-line)]'}" onclick="Events.setTheme('${t.id}')">
+        <div data-theme="${t.id}" style="background:var(--ws-bg); border:1px solid var(--ws-border); border-radius:6px; padding:8px;">
+          <div style="font-family:var(--ws-heading-font); font-weight:700; font-size:10px; color:var(--ws-text);">СОР №1</div>
+          <div style="font-size:8px; color:var(--ws-muted); margin:1px 0 4px;">Физика · 8 класс</div>
+          <div style="border-top:1px solid var(--ws-border); padding-top:3px; font-size:7.5px; color:var(--ws-text);">Задание №1 <span style="float:right; color:var(--ws-muted);">1 б.</span></div>
+          <div style="font-size:7px; color:var(--ws-accent); margin-top:2px;">○А ○Б ●В ○Г</div>
+        </div>
+        <div class="text-[11px] font-medium mt-1.5">${Esc.html(t.label)}</div>
+        <div class="text-[9.5px] text-[var(--app-muted)]">${Esc.html(t.hint)}</div>
+      </button>`).join('');
+
+    const densityBtns = CONFIG.densities.map(d => `
+      <button class="flex-1 border rounded-lg px-2 py-1.5 text-[11.5px] font-medium ${state.view.density===d.id?'bg-[var(--app-ink)] text-white border-[var(--app-ink)]':'border-[var(--app-line)] hover:bg-[var(--app-bg)]'}"
+        onclick="Events.setDensity('${d.id}')">${d.label}</button>`).join('');
+
+    host.innerHTML = `
+      <div class="ws-app-shell max-w-[1700px] mx-auto px-5 py-5 grid grid-cols-1 lg:grid-cols-[290px_1fr] gap-4">
+        <!-- CONTROLS -->
+        <aside class="no-print space-y-3">
+          <div class="bg-white border border-[var(--app-line)] rounded-xl p-4">
+            <div class="text-[11px] font-semibold uppercase tracking-wide text-[var(--app-muted)] mb-2">Режим</div>
+            <div class="flex gap-2">
+              <button class="flex-1 border rounded-lg px-2 py-1.5 text-[12px] font-medium ${state.view.mode==='student'?'bg-[var(--app-ink)] text-white border-[var(--app-ink)]':'border-[var(--app-line)]'}" onclick="Events.setMode('student')">Ученик</button>
+              <button class="flex-1 border rounded-lg px-2 py-1.5 text-[12px] font-medium ${state.view.mode==='teacher'?'bg-[var(--app-ink)] text-white border-[var(--app-ink)]':'border-[var(--app-line)]'}" onclick="Events.setMode('teacher')">Учитель</button>
+            </div>
+          </div>
+
+          ${variants.length > 1 ? `
+          <div class="bg-white border border-[var(--app-line)] rounded-xl p-4">
+            <div class="text-[11px] font-semibold uppercase tracking-wide text-[var(--app-muted)] mb-2">Вариант</div>
+            <div class="flex flex-wrap gap-1.5">${variantTabs}</div>
+          </div>` : ''}
+
+          <div class="bg-white border border-[var(--app-line)] rounded-xl p-4">
+            <div class="text-[11px] font-semibold uppercase tracking-wide text-[var(--app-muted)] mb-2">Плотность</div>
+            <div class="flex gap-1.5">${densityBtns}</div>
+          </div>
+
+          <div class="bg-white border border-[var(--app-line)] rounded-xl p-4">
+            <div class="text-[11px] font-semibold uppercase tracking-wide text-[var(--app-muted)] mb-2">Дизайн</div>
+            <div class="grid grid-cols-2 gap-2">${themeCards}</div>
+          </div>
+
+          <div class="bg-white border border-[var(--app-line)] rounded-xl p-4 space-y-2">
+            <div class="text-[11px] font-semibold uppercase tracking-wide text-[var(--app-muted)] mb-1">Печать</div>
+            <button class="w-full bg-[var(--app-ink)] text-white rounded-lg py-2 text-[12.5px] font-medium" onclick="PrintEngine.printCurrent()">🖨 Печать / Сохранить PDF</button>
+            <div class="flex gap-2">
+              <button class="flex-1 border border-[var(--app-line)] rounded-lg py-1.5 text-[11.5px]" onclick="PrintEngine.printStudent()">Печать ученика</button>
+              <button class="flex-1 border border-[var(--app-line)] rounded-lg py-1.5 text-[11.5px]" onclick="PrintEngine.printTeacher()">Печать учителя</button>
+            </div>
+            <button class="w-full border border-[var(--app-line)] rounded-lg py-1.5 text-[11.5px]" onclick="PromptBuilder.downloadAssignment()">Скачать assignment.json</button>
+          </div>
+          ${Views.validationPanel(state.ui.validation)}
+        </aside>
+
+        <!-- A4 PREVIEW -->
+        <section class="ws-preview-scroll overflow-auto">
+          <div class="ws-print-area ws-root" id="ws-print-root"></div>
+        </section>
+      </div>`;
+
+    DocumentModule.renderActiveDocument();
+  },
+};
+
+
+/* ============================================================
+   PRINT ENGINE
+   ============================================================ */
+const PrintEngine = {
+  // Waits for web fonts to finish loading, then for two animation frames
+  // (DOM mutation committed + layout/paint settled) before running cb.
+  // A fixed setTimeout guess is exactly the kind of drift between the A4
+  // preview and the printed page this pipeline is meant to avoid.
+  afterRender(cb){
+    const go = () => requestAnimationFrame(() => requestAnimationFrame(cb));
+    if (window.document.fonts && window.document.fonts.ready) window.document.fonts.ready.then(go, go);
+    else go();
+  },
+  printCurrent(){ PrintEngine.afterRender(() => window.print()); },
+  printStudent(){
+    const prev = state.view.mode;
+    state.view.mode = 'student';
+    DocumentModule.renderActiveDocument();
+    PrintEngine.afterRender(() => {
+      window.print();
+      state.view.mode = prev;
+      DocumentModule.renderActiveDocument();
+    });
+  },
+  printTeacher(){
+    const prev = state.view.mode;
+    state.view.mode = 'teacher';
+    DocumentModule.renderActiveDocument();
+    PrintEngine.afterRender(() => {
+      window.print();
+      state.view.mode = prev;
+      DocumentModule.renderActiveDocument();
+    });
+  },
+};
+
+/* ============================================================
+   EVENTS
+   ============================================================ */
+const Events = {
+  switchTab(tab){
+    state.ui.currentTab = tab;
+    window.document.getElementById('view-prompt').classList.toggle('hidden', tab !== 'prompt');
+    window.document.getElementById('view-document').classList.toggle('hidden', tab !== 'document');
+    window.document.querySelectorAll('.tab-btn').forEach(b => b.setAttribute('data-active', String(b.getAttribute('data-tab') === tab)));
+    if (tab === 'prompt') Views.renderPromptView();
+    else Views.renderDocumentView();
+  },
+
+  pbSetGrade(v){ state.ui.promptBuilder.grade = Number(v); state.ui.promptBuilder.topic = (CONFIG.curriculum[Number(v)]||[])[0] || null; Views.renderPromptView(); },
+  pbSetTopic(v){ state.ui.promptBuilder.topic = v; Views.renderPromptView(); },
+  pbSetWorkType(v){ state.ui.promptBuilder.workType = v; Views.renderPromptView(); },
+  pbSetVariants(v){ state.ui.promptBuilder.variantsCount = Util.clamp(Util.numOrNull(v) ?? 1, 1, 8); Views.renderPromptView(); },
+  pbSetAiResponse(v){ state.ui.promptBuilder.aiResponseText = v; },
+
+  setMode(mode){ state.view.mode = mode; Events.refreshSidebar(); },
+  setTheme(theme){ state.view.theme = theme; Events.refreshSidebar(); },
+  setDensity(density){ state.view.density = density; Events.refreshSidebar(); },
+  setVariant(id){ state.document.activeVariant = id; Events.refreshSidebar(); },
+
+  // Full re-render of the Document Builder tab (sidebar + A4 preview). Simple and
+  // reliable: state is always the single source of truth, so a full re-render can
+  // never desync from it, and this app's scale makes the cost negligible.
+  refreshSidebar(){ Views.renderDocumentView(); },
+};
+
+/* ============================================================
+   BOOT
+   ============================================================ */
+const Boot = {
+  demoAssignment(){
+    return {
+      meta: {
+        subject:'Физика', grade:8, workType:'СОР',
+        title:'СОР №1. Внутренняя энергия и количество теплоты',
+        topic:'Тепловые явления', duration:'40 минут', date:'',
+        maxScore:9,
+        criteria:['Применяет формулу количества теплоты Q = cmΔt', 'Использует единицы измерения СИ'],
+      },
+      variants:[{
+        id:'v1', label:'Вариант 1',
+        tasks:[
+          { id:'t1', type:'single', question:'Единицей измерения количества теплоты в СИ является:',
+            options:['Ватт','Джоуль','Ньютон','Паскаль'], correct:1, points:1 },
+          { id:'t2', type:'multiple', question:'Какие из перечисленных величин входят в формулу Q = cmΔt?',
+            options:['масса тела','удельная теплоёмкость','сила тока','изменение температуры'], correct:[0,1,3], points:1 },
+          { id:'t3', type:'calc',
+            question:'Какое количество теплоты необходимо передать воде массой 2 кг для нагревания от 20 °C до 30 °C?',
+            given:'m = 2 кг\nc = 4200 Дж/(кг·°C)\nt₁ = 20 °C\nt₂ = 30 °C', find:'Q',
+            solution:{ formula:'Q = cmΔt', substitution:'Q = 4200 · 2 · (30 − 20)', calculation:'Q = 84000 Дж', conclusion:'Q = 84 кДж' },
+            answer:'84 кДж', points:2, descriptor:'Применяет формулу количества теплоты и переводит единицы.', tolerance:0 },
+          { id:'t4', type:'calc',
+            question:'Старая задача без пошагового решения (проверка обратной совместимости).',
+            given:'m = 1 кг; c = 4200 Дж/(кг·°C)', answer:'42000 Дж', points:1 },
+          { id:'t5', type:'short',
+            question:'Почему тело в ветреную погоду охлаждается быстрее, чем в безветренную?',
+            answer:'Ветер уносит нагретый у поверхности тела воздух, усиливая конвекцию и ускоряя теплообмен.',
+            points:1, descriptor:'Указывает роль конвекции в теплообмене.' },
+          { id:'t6', type:'truefalse',
+            question:'Отметьте, верны ли утверждения:',
+            statements:[
+              'Внутренняя энергия тела зависит от скорости его движения как целого.',
+              'Количество теплоты измеряется в Джоулях.',
+              'При охлаждении тела его внутренняя энергия уменьшается.',
+            ],
+            correct:[false, true, true], points:1 },
+          { id:'t7', type:'matching',
+            question:'Установите соответствие между физической величиной и её единицей измерения в СИ:',
+            left:['Количество теплоты','Удельная теплоёмкость','Температура'],
+            right:['Дж/(кг·°C)','Джоуль (Дж)','Кельвин (К)'],
+            correct:[1, 0, 2], points:2 },
+        ],
+      }],
+    };
+  },
+
+  init(){
+    // Prompt Builder defaults
+    state.ui.promptBuilder.topic = CONFIG.curriculum[state.ui.promptBuilder.grade][0];
+    state.ui.promptBuilder.selectedBlocks = [
+      { uid:Util.uid('blk'), type:'single', count:6, points:1 },
+      { uid:Util.uid('blk'), type:'multiple', count:4, points:1 },
+      { uid:Util.uid('blk'), type:'calc', count:4, points:2 },
+    ];
+
+    // Load built-in demo document so Document Builder is never empty on first run.
+    // Custom web fonts (Source Serif 4, JetBrains Mono) change real block heights,
+    // so the very first Paginator pass must not measure before they've loaded —
+    // every later re-render is user-triggered, by which point fonts are settled.
+    const buildDemo = () => {
+      DocumentModule.build(Boot.demoAssignment());
+      Events.switchTab('prompt');
+    };
+    if (window.document.fonts && window.document.fonts.ready) window.document.fonts.ready.then(buildDemo, buildDemo);
+    else buildDemo();
+  },
+};
+
+window.addEventListener('DOMContentLoaded', Boot.init);
+
+</script>
+</body>
+</html>
